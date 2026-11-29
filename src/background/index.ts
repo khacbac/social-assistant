@@ -3,8 +3,22 @@ import { log } from "@/core/log";
 import type { Command, CommandResult } from "@/core/rpc";
 import { runJob } from "./job-runner";
 import { handleAlarm, startJob, stopJob } from "./scheduler";
+import { runZalo } from "@/platforms/zalo/runner";
+import {
+  ZALO_ALARM,
+  handleZaloAlarm,
+  parseSlots,
+  scheduleZalo,
+  setZaloEnabled,
+} from "@/platforms/zalo/schedule";
 
 const STORAGE_KEY = "social-assistant:state";
+
+// Mở lại trình duyệt: đảm bảo alarm Zalo còn (nếu đang bật lịch).
+chrome.runtime.onStartup.addListener(async () => {
+  const state = await getState();
+  if (state.zalo.enabled && !(await chrome.alarms.get(ZALO_ALARM))) await scheduleZalo();
+});
 
 // Khởi tạo state lần đầu cài đặt.
 chrome.runtime.onInstalled.addListener(async () => {
@@ -17,7 +31,8 @@ chrome.runtime.onInstalled.addListener(async () => {
 
 // Alarm -> chạy job.
 chrome.alarms.onAlarm.addListener((alarm) => {
-  void handleAlarm(alarm.name);
+  if (alarm.name === ZALO_ALARM) void handleZaloAlarm();
+  else void handleAlarm(alarm.name);
 });
 
 // Lệnh từ UI.
@@ -83,6 +98,35 @@ async function handleCommand(cmd: Command): Promise<CommandResult> {
     case "CLEAR_LOGS":
       await updateState((draft) => {
         draft.logs = [];
+      });
+      return { ok: true };
+
+    case "ZALO_SAVE": {
+      const slots = parseSlots(cmd.settings.slots);
+      const targetGroups = [...new Set(cmd.settings.targetGroups.map((g) => g.trim()).filter(Boolean))];
+      await updateState((draft) => {
+        draft.zalo.sourceGroup = cmd.settings.sourceGroup.trim();
+        draft.zalo.targetGroups = targetGroups;
+        draft.zalo.slots = slots;
+      });
+      await scheduleZalo();
+      return { ok: true };
+    }
+
+    case "ZALO_RUN":
+      void runZalo(cmd.mode);
+      return { ok: true };
+
+    case "ZALO_SET_ENABLED": {
+      const state = await getState();
+      if (cmd.enabled && state.zalo.slots.length === 0) return { ok: false, error: "Chưa có khung giờ nào." };
+      await setZaloEnabled(cmd.enabled);
+      return { ok: true };
+    }
+
+    case "ZALO_RESET_ROUND":
+      await updateState((draft) => {
+        draft.zalo.postedKeys = [];
       });
       return { ok: true };
 

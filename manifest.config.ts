@@ -9,6 +9,8 @@ const TIKTOK_MATCHES = [
 
 const YOUTUBE_MATCHES = ["https://www.youtube.com/*", "https://youtube.com/*"];
 
+const ZALO_MATCHES = ["https://chat.zalo.me/*"];
+
 export default defineManifest({
   manifest_version: 3,
   name: "Social Assistant",
@@ -31,7 +33,12 @@ export default defineManifest({
     open_in_tab: true,
   },
   permissions: ["storage", "alarms", "tabs", "scripting", "debugger"],
-  host_permissions: [...TIKTOK_MATCHES, ...YOUTUBE_MATCHES, "https://api.anthropic.com/*"],
+  host_permissions: [
+    ...TIKTOK_MATCHES,
+    ...YOUTUBE_MATCHES,
+    ...ZALO_MATCHES,
+    "https://api.anthropic.com/*",
+  ],
   content_scripts: [
     {
       matches: TIKTOK_MATCHES,
@@ -47,6 +54,11 @@ export default defineManifest({
     {
       matches: YOUTUBE_MATCHES,
       js: ["src/platforms/youtube/content/index.ts"],
+      run_at: "document_idle",
+    },
+    {
+      matches: ZALO_MATCHES,
+      js: ["src/platforms/zalo/content/index.ts"],
       run_at: "document_idle",
     },
   ],

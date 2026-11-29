@@ -4,13 +4,15 @@ import { ChannelsPage } from "./pages/ChannelsPage";
 import { PlatformJobsPage, type JobDef } from "./pages/PlatformJobsPage";
 import { LogsPage } from "./pages/LogsPage";
 import { SettingsPage } from "./pages/SettingsPage";
+import { ZaloPage } from "./pages/ZaloPage";
 
-type Tab = "channels" | "tiktok" | "youtube" | "logs" | "settings";
+type Tab = "channels" | "tiktok" | "youtube" | "zalo" | "logs" | "settings";
 
 const TABS: { id: Tab; label: string }[] = [
   { id: "channels", label: "Kênh" },
   { id: "tiktok", label: "TikTok" },
   { id: "youtube", label: "YouTube" },
+  { id: "zalo", label: "Zalo" },
   { id: "logs", label: "Nhật ký" },
   { id: "settings", label: "Cài đặt" },
 ];
@@ -35,7 +37,7 @@ export function App() {
     <div className="app">
       <header className="app__header">
         <h1>Social Assistant</h1>
-        <span className="app__sub">Trợ lý tương tác bằng nick của bạn · TikTok + YouTube</span>
+        <span className="app__sub">Trợ lý tương tác bằng nick của bạn · TikTok + YouTube + Zalo</span>
       </header>
 
       <nav className="tabs">
@@ -59,6 +61,8 @@ export function App() {
           <PlatformJobsPage state={state} platform="tiktok" jobs={TIKTOK_JOBS} />
         ) : tab === "youtube" ? (
           <PlatformJobsPage state={state} platform="youtube" jobs={YOUTUBE_JOBS} />
+        ) : tab === "zalo" ? (
+          <ZaloPage state={state} />
         ) : tab === "logs" ? (
           <LogsPage state={state} />
         ) : (

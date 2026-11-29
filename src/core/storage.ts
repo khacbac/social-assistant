@@ -1,5 +1,6 @@
 import {
   DEFAULT_AI_SETTINGS,
+  DEFAULT_ZALO_SETTINGS,
   JOB_KINDS,
   PLATFORMS,
   type AppState,
@@ -33,6 +34,7 @@ export function defaultState(): AppState {
     profiles: [ielts],
     activeProfileId: { ...perPlatform<string | null>(() => null), tiktok: ielts.id },
     ai: { ...DEFAULT_AI_SETTINGS },
+    zalo: structuredClone(DEFAULT_ZALO_SETTINGS),
     runtime: perPlatform(emptyPlatformRuntime),
     workTabId: perPlatform<number | null>(() => null),
     logs: [],
@@ -88,6 +90,7 @@ function hydrate(raw: Partial<AppState> | undefined): AppState {
     ...raw,
     activeProfileId: normalizeActive(raw.activeProfileId),
     ai: { ...base.ai, ...raw.ai },
+    zalo: { ...base.zalo, ...raw.zalo },
     profiles: (raw.profiles?.length ? raw.profiles : base.profiles).map(normalizeProfile),
     runtime: normalizeRuntime(raw.runtime),
     workTabId: { ...base.workTabId, ...raw.workTabId },
@@ -111,6 +114,7 @@ export async function updateState(
   const state = await getState();
   mutate(state);
   state.logs = state.logs.slice(0, MAX_LOGS);
+  state.zalo.postedKeys = state.zalo.postedKeys.slice(0, MAX_HISTORY);
   for (const profile of state.profiles) {
     profile.commentedKeys = profile.commentedKeys.slice(0, MAX_HISTORY);
     profile.followedKeys = (profile.followedKeys ?? []).slice(0, MAX_HISTORY);

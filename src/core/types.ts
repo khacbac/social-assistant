@@ -91,8 +91,50 @@ export interface LogEntry {
   message: string;
 }
 
+/**
+ * Đăng bài Zalo theo khung giờ cố định: lấy bài trong một nhóm "kho bài"
+ * (mỗi bài = 1 tin chữ + ảnh ngay sau nó) rồi Chia sẻ vào các nhóm đích.
+ * Tách khỏi PlatformId vì không dùng kênh/AI/lịch ngẫu nhiên.
+ */
+export interface ZaloSettings {
+  /** Đang bật lịch đăng theo khung giờ. */
+  enabled: boolean;
+  /** Tên nhóm kho bài (chỉ chứa bài đăng). */
+  sourceGroup: string;
+  /** Tên các nhóm đích, khớp chính xác tên hiển thị trên Zalo. */
+  targetGroups: string[];
+  /** Khung giờ "HH:MM" theo giờ máy. */
+  slots: string[];
+  /** Khoá các bài đã đăng trong vòng hiện tại (hết bài thì bắt đầu vòng mới). */
+  postedKeys: string[];
+  /** Thời điểm lượt kế tiếp (ms) hoặc null khi tắt. */
+  nextAt: number | null;
+  /** Tóm tắt lần đăng gần nhất để hiện trên UI. */
+  lastPost: { at: number; preview: string } | null;
+}
+
+export const DEFAULT_ZALO_SETTINGS: ZaloSettings = {
+  enabled: false,
+  sourceGroup: "Ngũ cốc nhà Thảo",
+  targetGroups: [
+    "CHỢ FPT 2",
+    "Chợ Nội Bộ Plaza 2",
+    "ChợCưDân FPT Plaza 3",
+    "CHỢ NỘI BỘ FPT 3 ✅💗",
+    "HỘI❤️CHỢ🧡CUNG💛CẦU💚ONLINE💙FPT",
+    "Chợ Fpt Plaza2",
+    "CHỢ FPT 3",
+    "FPT: CHỢ CƯ DÂN FPT PLAZA 1,2,3",
+  ],
+  slots: ["11:00", "15:00", "21:00"],
+  postedKeys: [],
+  nextAt: null,
+  lastPost: null,
+};
+
 /** Toàn bộ state được lưu trong chrome.storage.local. */
 export interface AppState {
+  zalo: ZaloSettings;
   profiles: ChannelProfile[];
   /** Kênh đang hoạt động theo từng nền tảng. */
   activeProfileId: Record<PlatformId, string | null>;

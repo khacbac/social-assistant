@@ -194,3 +194,7 @@ button.ghost {
 .logs__item.lvl-error span {
   color: var(--err);
 }
+
+.err {
+  color: var(--err);
+}
